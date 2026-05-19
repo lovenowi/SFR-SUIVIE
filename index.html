@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFR Fibre CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; font-size: 14px; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea {
+  width: 100%; padding: 9px 12px; font-size: 14px;
+  border: 1px solid #ddd; border-radius: 6px;
+  background: #fff; color: #1a1a1a; font-family: inherit;
+  outline: none; transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { border-color: #cc0000; box-shadow: 0 0 0 3px rgba(204,0,0,0.08); }
+input[type="checkbox"] { width: auto; accent-color: #cc0000; }
+#app { max-width: 680px; margin: 0 auto; padding: 16px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; background: #eee; border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+.tab { flex: 1; padding: 9px; border: none; background: transparent; border-radius: 7px; font-size: 14px; font-weight: 500; color: #666; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tab.active { background: white; color: #cc0000; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+/* Header */
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 38px; height: 38px; border-radius: 8px; background: #cc0000; display: flex; align-items: center; justify-content: center; }
+.logo-icon i { color: white; font-size: 20px; }
+.logo-title { font-weight: 600; font-size: 17px; }
+.logo-sub { font-size: 12px; color: #888; }
+
+/* Buttons */
+.btn-red { background: #cc0000; color: white; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.btn-red:hover { background: #a80000; }
+.btn-outline { background: white; color: #1a1a1a; border: 1px solid #ddd; border-radius: 8px; padding: 9px 16px; font-size: 14px; }
+.btn-outline:hover { background: #f5f5f5; }
+.btn-icon { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 9px 12px; }
+.btn-icon:hover { background: #f5f5f5; }
+.back-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; color: #888; font-size: 14px; margin-bottom: 16px; padding: 0; }
+
+/* Cards */
+.card { background: white; border: 1px solid #eee; border-radius: 12px; padding: 18px; }
+.card + .card { margin-top: 12px; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat { background: white; border: 1px solid #eee; border-radius: 10px; padding: 12px; }
+.stat.alert { background: #fcebeb; border-color: #f7c1c1; }
+.stat.red { background: #cc0000; border-color: #cc0000; }
+.stat-lbl { font-size: 11px; color: #888; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.stat.alert .stat-lbl { color: #791f1f; }
+.stat.red .stat-lbl { color: rgba(255,255,255,0.8); }
+.stat-val { font-size: 22px; font-weight: 700; }
+.stat.alert .stat-val { color: #cc0000; }
+.stat.red .stat-val { color: white; }
+
+/* Tags */
+.tag { font-size: 11px; padding: 3px 9px; border-radius: 10px; font-weight: 500; display: inline-block; white-space: nowrap; }
+.tag-mobile { background: #e1f5ee; color: #085041; border: 1px solid #9fe1cb; font-size: 11px; padding: 2px 7px; border-radius: 8px; }
+
+/* Client rows */
+.client-row { background: white; border: 1px solid #eee; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; margin-bottom: 8px; transition: border-color 0.15s, box-shadow 0.15s; }
+.client-row:hover { border-color: #ccc; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0; }
+.client-info { flex: 1; min-width: 0; }
+.client-name { font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.client-meta { font-size: 12px; color: #888; display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Form */
+.form-sec { background: white; border: 1px solid #eee; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.form-sec-title { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.field { margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.field > label { display: block; font-size: 12px; color: #888; margin-bottom: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-cp { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+
+/* Mobile list in form */
+.mobile-item { display: grid; grid-template-columns: 1fr 1fr 36px; gap: 8px; align-items: end; margin-bottom: 8px; }
+.mobile-item button { height: 38px; background: #fff5f5; border: 1px solid #fca5a5; border-radius: 6px; color: #cc0000; display: flex; align-items: center; justify-content: center; }
+.add-mobile-btn { display: flex; align-items: center; gap: 6px; font-size: 13px; background: #f5f5f5; border: 1px dashed #ccc; border-radius: 8px; padding: 8px 14px; color: #555; width: 100%; justify-content: center; margin-top: 6px; }
+.add-mobile-btn:hover { background: #eee; }
+
+/* Mobile display in detail */
+.mobile-badge { display: inline-flex; align-items: center; gap: 5px; background: #e1f5ee; color: #085041; border: 1px solid #9fe1cb; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 500; margin: 3px; }
+
+/* Pay view */
+.palier-card { border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.palier-bar { display: flex; border-radius: 8px; overflow: hidden; height: 10px; margin: 10px 0; }
+.palier-seg { flex: 1; }
+.pay-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pay-table th { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid #eee; }
+.pay-table td { padding: 10px 12px; border-bottom: 1px solid #f5f5f5; }
+.pay-table tr:last-child td { border-bottom: none; }
+.pay-total { background: #cc0000; color: white; border-radius: 12px; padding: 18px; text-align: center; margin-top: 14px; }
+
+/* Detail */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 14px; }
+.info-sec-title { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+.info-row { font-size: 13px; margin-bottom: 5px; }
+.info-row .lbl { color: #888; }
+.statut-box { background: #f9f9f9; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+.statut-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.statut-btn { font-size: 12px; padding: 5px 13px; border-radius: 10px; border: 1px solid #ddd; background: transparent; color: #888; font-family: inherit; }
+.call-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: #cc0000; color: white; border-radius: 12px; padding: 14px; font-weight: 500; font-size: 16px; margin-top: 12px; }
+.call-btn:hover { background: #a80000; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #888; background: white; border-radius: 12px; border: 1px solid #eee; }
+.empty-state i { font-size: 40px; display: block; margin-bottom: 10px; opacity: 0.3; }
+.search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+.search-wrap { position: relative; flex: 1; }
+.search-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; }
+.search-wrap input { padding-left: 34px; }
+.search-bar select { width: 170px; flex-shrink: 0; }
+.notes-box { background: #f9f9f9; border-radius: 8px; padding: 12px; }
+
+@media (max-width: 500px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .info-grid { grid-template-columns: 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+  .grid-cp { grid-template-columns: 1fr; }
+  .search-bar select { width: 130px; }
+  .mobile-item { grid-template-columns: 1fr 36px; }
+  .mobile-item .mobile-num { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SK = 'sfr-crm-v3';
+const OFFRES_FIBRE = ['Fibre Premium','Fibre Power','Box 5G'];
+const OFFRES_MOBILE = ['20Go','200Go','SwitchCall 5G'];
+
+// Paliers: [0-9, 10-24, 25-39, 40+]
+const PAY_PREMIUM = [50, 100, 120, 140];
+const PAY_POWER   = [40,  50,  60,  70];
+const PAY_MOBILE  = { '20Go': 5, '200Go': 10, 'SwitchCall 5G': 25 };
+const PALIERS     = [{max:9,label:'0 – 9'},{max:24,label:'10 – 24'},{max:39,label:'25 – 39'},{max:Infinity,label:'40 +'}];
+
+const STATUTS = [
+  {id:'commande',  label:'Commande passée', bg:'#faeeda',color:'#633806',border:'#fac775'},
+  {id:'rdv',       label:'RDV fixé',        bg:'#e6f1fb',color:'#0c447c',border:'#b5d4f4'},
+  {id:'technicien',label:'Technicien passé',bg:'#e1f5ee',color:'#085041',border:'#9fe1cb'},
+  {id:'active',    label:'Ligne active',    bg:'#eaf3de',color:'#27500a',border:'#c0dd97'},
+  {id:'rappeler',  label:'À rappeler',      bg:'#fcebeb',color:'#791f1f',border:'#f7c1c1'},
+];
+const AV_COLORS=[['#e6f1fb','#0c447c'],['#e1f5ee','#085041'],['#eeedfe','#3c3489'],['#faeeda','#633806'],['#fbeaf0','#72243e']];
+
+function getSt(id){return STATUTS.find(s=>s.id===id)||STATUTS[0];}
+function ini(p,n){return((p||'')[0]||'').toUpperCase()+((n||'')[0]||'').toUpperCase();}
+function avStyle(name){const i=((name||'').charCodeAt(0)||0)%5;return`background:${AV_COLORS[i][0]};color:${AV_COLORS[i][1]}`;}
+function fmtD(d){if(!d)return'—';return new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function fmtDT(d){if(!d)return'—';const dt=new Date(d);return dt.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function isThisWeek(d){if(!d)return false;const dt=new Date(d),now=new Date();const s=new Date(now);s.setHours(0,0,0,0);s.setDate(now.getDate()-now.getDay()+1);const e=new Date(s);e.setDate(s.getDate()+7);return dt>=s&&dt<e;}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+
+// Migration ancien format
+function migrate(c){
+  if(!c.mobiles){
+    c.mobiles=(c.mobile&&c.offreMobile)?[{offre:c.offreMobile,numero:c.numeroMobile||''}]:[];
+    delete c.mobile;delete c.offreMobile;delete c.numeroMobile;
+  }
+  return c;
+}
+
+function emptyForm(){
+  return{id:'',prenom:'',nom:'',telephone:'',adresse:'',codePostal:'',ville:'',
+    numeroCommande:'',offreFibre:'',dateRdv:'',statut:'commande',mobiles:[],notes:'',createdAt:''};
+}
+
+// Palier index based on total fibre count
+function getPalierIdx(total){
+  if(total<=9) return 0;
+  if(total<=24) return 1;
+  if(total<=39) return 2;
+  return 3;
+}
+
+// Pay calculation
+function calcPay(clients){
+  const fibre = clients.filter(c=>c.offreFibre);
+  const total  = fibre.length;
+  const palier = getPalierIdx(total);
+  const premium= fibre.filter(c=>c.offreFibre==='Fibre Premium').length;
+  const power  = fibre.filter(c=>c.offreFibre==='Fibre Power').length;
+  const box5g  = fibre.filter(c=>c.offreFibre==='Box 5G').length;
+  const payP   = premium * PAY_PREMIUM[palier];
+  const payPow = power   * PAY_POWER[palier];
+  let mobileCount={'20Go':0,'200Go':0,'SwitchCall 5G':0};
+  let payMob=0;
+  clients.forEach(c=>(c.mobiles||[]).forEach(m=>{
+    if(PAY_MOBILE[m.offre]!==undefined){ mobileCount[m.offre]++; payMob+=PAY_MOBILE[m.offre]; }
+  }));
+  return{total,palier,premium,power,box5g,payP,payPow,mobileCount,payMob,grand:payP+payPow+payMob};
+}
+
+let clients=[],view='list',tab='clients',selectedId=null,editData=null,filterVal='all',searchVal='';
+
+function loadData(){try{const d=localStorage.getItem(SK);if(d)clients=JSON.parse(d).map(migrate);}catch(e){}}
+function saveData(){try{localStorage.setItem(SK,JSON.stringify(clients));}catch(e){}}
+
+function nav(v,data){
+  view=v;
+  if(v==='detail'&&data)selectedId=data.id;
+  if(v==='form')editData=data||null;
+  if(v==='list'){selectedId=null;editData=null;}
+  render();
+}
+
+function saveForm(f){
+  if(!f.prenom.trim()||!f.nom.trim()){alert('Prénom et nom requis');return;}
+  if(f.id){clients=clients.map(c=>c.id===f.id?f:c);selectedId=f.id;nav('detail',f);}
+  else{const c={...f,id:newId(),createdAt:new Date().toISOString()};clients=[...clients,c];nav('list');}
+  saveData();
+}
+function updateSt(id,statut){clients=clients.map(c=>c.id===id?{...c,statut}:c);saveData();render();}
+function delClient(id){if(!confirm('Supprimer ce client ?'))return;clients=clients.filter(c=>c.id!==id);saveData();nav('list');}
+
+function render(){
+  const app=document.getElementById('app');
+  if(view==='form'){renderForm(app);return;}
+  if(view==='detail'&&selectedId){renderDetail(app);return;}
+  renderMain(app);
+}
+
+/* ===== MAIN (list + pay tabs) ===== */
+function renderMain(app){
+  const tabsHtml=`<div class="tabs">
+    <button class="tab${tab==='clients'?' active':''}" id="tab-clients"><i class="ti ti-users"></i> Clients</button>
+    <button class="tab${tab==='paye'?' active':''}" id="tab-paye"><i class="ti ti-coin"></i> Ma paye</button>
+  </div>`;
+  app.innerHTML=tabsHtml+'<div id="tab-content"></div>';
+  document.getElementById('tab-clients').onclick=()=>{tab='clients';render();};
+  document.getElementById('tab-paye').onclick=()=>{tab='paye';render();};
+  if(tab==='paye') renderPay(document.getElementById('tab-content'));
+  else renderList(document.getElementById('tab-content'));
+}
+
+/* ===== LIST ===== */
+function renderList(el){
+  const filtered=clients.filter(c=>{
+    if(filterVal!=='all'&&c.statut!==filterVal)return false;
+    if(searchVal){const q=searchVal.toLowerCase();return`${c.prenom} ${c.nom}`.toLowerCase().includes(q)||(c.telephone||'').includes(q)||(c.numeroCommande||'').toLowerCase().includes(q)||(c.ville||'').toLowerCase().includes(q);}
+    return true;
+  });
+  const techP=clients.filter(c=>c.statut==='technicien').length;
+  const rdvSem=clients.filter(c=>isThisWeek(c.dateRdv)).length;
+  const nbPrem=clients.filter(c=>c.offreFibre==='Fibre Premium').length;
+  const nbPow=clients.filter(c=>c.offreFibre==='Fibre Power').length;
+  const statOpts=STATUTS.map(s=>`<option value="${s.id}"${filterVal===s.id?' selected':''}>${s.label}</option>`).join('');
+
+  let rows='';
+  if(!filtered.length){
+    rows=`<div class="empty-state"><i class="ti ti-users"></i>${!clients.length?'Aucun client — cliquez sur <strong>Nouveau client</strong> pour commencer.':'Aucun résultat.'}</div>`;
+  }else{
+    rows=filtered.map(c=>{
+      const st=getSt(c.statut);
+      const nbMob=(c.mobiles||[]).length;
+      return`<div class="client-row" data-id="${c.id}">
+        <div class="avatar" style="${avStyle(c.nom)}">${ini(c.prenom,c.nom)}</div>
+        <div class="client-info">
+          <div class="client-name">${c.prenom} ${c.nom}
+            ${nbMob?`<span class="tag-mobile"><i class="ti ti-device-mobile" style="font-size:11px"></i> ${nbMob} mobile${nbMob>1?'s':''}</span>`:''}
+          </div>
+          <div class="client-meta">
+            ${c.telephone?`<span><i class="ti ti-phone" style="font-size:11px"></i>${c.telephone}</span>`:''}
+            ${c.offreFibre?`<span><i class="ti ti-wifi" style="font-size:11px"></i>${c.offreFibre}</span>`:''}
+            ${c.dateRdv?`<span><i class="ti ti-calendar" style="font-size:11px"></i>${fmtD(c.dateRdv)}</span>`:''}
+            ${c.numeroCommande?`<span><i class="ti ti-hash" style="font-size:11px"></i>${c.numeroCommande}</span>`:''}
+          </div>
+        </div>
+        <span class="tag" style="background:${st.bg};color:${st.color};border:1px solid ${st.border}">${st.label}</span>
+        <i class="ti ti-chevron-right" style="color:#bbb;font-size:16px"></i>
+      </div>`;
+    }).join('');
+  }
+
+  el.innerHTML=`
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-wifi"></i></div>
+        <div><div class="logo-title">SFR Fibre CRM</div><div class="logo-sub">${clients.length} client${clients.length>1?'s':''}</div></div>
+      </div>
+      <button class="btn-red" id="btn-add"><i class="ti ti-plus"></i> Nouveau client</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat red">
+        <div class="stat-lbl"><i class="ti ti-crown" style="font-size:12px"></i>Premium</div>
+        <div class="stat-val">${nbPrem}</div>
+      </div>
+      <div class="stat" style="border-color:#b5d4f4">
+        <div class="stat-lbl"><i class="ti ti-bolt" style="font-size:12px"></i>Power</div>
+        <div class="stat-val" style="color:#0c447c">${nbPow}</div>
+      </div>
+      <div class="stat${techP>0?' alert':''}">
+        <div class="stat-lbl"><i class="ti ti-tool" style="font-size:12px"></i>Tech. passé</div>
+        <div class="stat-val">${techP}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-lbl"><i class="ti ti-calendar" style="font-size:12px"></i>RDV semaine</div>
+        <div class="stat-val">${rdvSem}</div>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <div class="search-wrap">
+        <i class="ti ti-search"></i>
+        <input id="src" type="text" placeholder="Rechercher un client..." value="${searchVal}">
+      </div>
+      <select id="flt"><option value="all"${filterVal==='all'?' selected':''}>Tous les statuts</option>${statOpts}</select>
+    </div>
+    <div id="list">${rows}</div>`;
+
+  document.getElementById('btn-add').onclick=()=>nav('form',null);
+  document.getElementById('src').oninput=e=>{searchVal=e.target.value;render();};
+  document.getElementById('flt').onchange=e=>{filterVal=e.target.value;render();};
+  el.querySelectorAll('.client-row').forEach(row=>{
+    row.onclick=()=>{const c=clients.find(x=>x.id===row.dataset.id);if(c)nav('detail',c);};
+  });
+}
+
+/* ===== PAY ===== */
+function renderPay(el){
+  const p=calcPay(clients);
+  const pi=p.palier;
+  const palierColors=['#faeeda','#b5d4f4','#9fe1cb','#c0dd97'];
+  const palierTextColors=['#633806','#0c447c','#085041','#27500a'];
+  const palierLabels=PALIERS.map(x=>x.label);
+
+  const progressPct = p.total===0?0:
+    pi===0?Math.round(p.total/9*25):
+    pi===1?25+Math.round((p.total-10)/14*25):
+    pi===2?50+Math.round((p.total-25)/14*25):75;
+
+  const mobileRows=OFFRES_MOBILE.map(o=>{
+    const cnt=p.mobileCount[o]||0;
+    const earn=cnt*(PAY_MOBILE[o]||0);
+    return`<tr>
+      <td><i class="ti ti-device-mobile" style="color:#085041;font-size:14px"></i> ${o}</td>
+      <td style="text-align:center;color:#888">${cnt}</td>
+      <td style="text-align:right;color:#888">${PAY_MOBILE[o]||0} €</td>
+      <td style="text-align:right;font-weight:600">${earn} €</td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="header" style="margin-bottom:16px">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-coin"></i></div>
+        <div><div class="logo-title">Ma paye</div><div class="logo-sub">${p.total} fibre au total</div></div>
+      </div>
+    </div>
+
+    <!-- Palier -->
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:13px;color:#888">Palier actuel</div>
+        <div style="font-size:16px;font-weight:700;padding:5px 14px;border-radius:20px;background:${palierColors[pi]};color:${palierTextColors[pi]}">
+          ${palierLabels[pi]} contrats
+        </div>
+      </div>
+      <div style="display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden;margin-bottom:8px">
+        <div style="flex:1;background:${pi>=0?palierColors[0]:'#eee'}"></div>
+        <div style="flex:1;background:${pi>=1?palierColors[1]:'#eee'}"></div>
+        <div style="flex:1;background:${pi>=2?palierColors[2]:'#eee'}"></div>
+        <div style="flex:1;background:${pi>=3?palierColors[3]:'#eee'}"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#aaa">
+        <span>0</span><span>10</span><span>25</span><span>40</span>
+      </div>
+      ${pi<3?`<div style="font-size:12px;color:#888;margin-top:8px;padding:8px;background:#f9f9f9;border-radius:6px">
+        <i class="ti ti-arrow-up" style="color:#cc0000"></i>
+        Encore <strong>${pi===0?10-p.total:pi===1?25-p.total:40-p.total} contrat${(pi===0?10-p.total:pi===1?25-p.total:40-p.total)>1?'s':''}</strong> pour passer au palier suivant
+      </div>`:'<div style="font-size:12px;color:#27500a;background:#eaf3de;padding:8px;border-radius:6px;margin-top:8px"><i class="ti ti-trophy" style="color:#639922"></i> Palier maximum atteint !</div>'}
+    </div>
+
+    <!-- Fibre -->
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">
+        <i class="ti ti-wifi" style="font-size:13px"></i> Fibre
+      </div>
+      <table class="pay-table">
+        <thead><tr>
+          <th>Offre</th><th style="text-align:center">Qté</th>
+          <th style="text-align:right">Taux</th><th style="text-align:right">Total</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><i class="ti ti-crown" style="color:#cc0000;font-size:14px"></i> Fibre Premium</td>
+            <td style="text-align:center;color:#888">${p.premium}</td>
+            <td style="text-align:right;color:#888">${PAY_PREMIUM[pi]} €</td>
+            <td style="text-align:right;font-weight:600">${p.payP} €</td>
+          </tr>
+          <tr>
+            <td><i class="ti ti-bolt" style="color:#0c447c;font-size:14px"></i> Fibre Power</td>
+            <td style="text-align:center;color:#888">${p.power}</td>
+            <td style="text-align:right;color:#888">${PAY_POWER[pi]} €</td>
+            <td style="text-align:right;font-weight:600">${p.payPow} €</td>
+          </tr>
+          ${p.box5g?`<tr>
+            <td><i class="ti ti-signal-5g" style="color:#888;font-size:14px"></i> Box 5G</td>
+            <td style="text-align:center;color:#888">${p.box5g}</td>
+            <td style="text-align:right;color:#aaa">—</td>
+            <td style="text-align:right;color:#aaa">—</td>
+          </tr>`:''}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile -->
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">
+        <i class="ti ti-device-mobile" style="font-size:13px"></i> Mobile
+      </div>
+      <table class="pay-table">
+        <thead><tr>
+          <th>Forfait</th><th style="text-align:center">Qté</th>
+          <th style="text-align:right">Taux</th><th style="text-align:right">Total</th>
+        </tr></thead>
+        <tbody>${mobileRows}</tbody>
+      </table>
+    </div>
+
+    <!-- Total -->
+    <div class="pay-total">
+      <div style="font-size:13px;opacity:0.85;margin-bottom:6px">Total estimé</div>
+      <div style="font-size:42px;font-weight:700">${p.grand} €</div>
+      <div style="font-size:13px;opacity:0.75;margin-top:6px">
+        Fibre ${p.payP+p.payPow} € + Mobile ${p.payMob} €
+      </div>
+    </div>`;
+}
+
+/* ===== DETAIL ===== */
+function renderDetail(app){
+  const c=clients.find(x=>x.id===selectedId);
+  if(!c){nav('list');return;}
+  const av=avStyle(c.nom);
+  const stBtns=STATUTS.map(s=>{
+    const a=c.statut===s.id;
+    return`<button class="statut-btn${a?' active':''}" data-id="${s.id}"
+      style="${a?`background:${s.bg};color:${s.color};border-color:${s.border};font-weight:600`:''}">
+      ${s.label}</button>`;
+  }).join('');
+  const mobs=(c.mobiles||[]);
+  const mobHtml=mobs.length?mobs.map(m=>`<span class="mobile-badge"><i class="ti ti-device-mobile" style="font-size:13px"></i>${m.offre}${m.numero?` · ${m.numero}`:''}</span>`).join('')
+    :'<span style="color:#888">Aucun</span>';
+
+  app.innerHTML=`
+    <button class="back-btn" id="btn-back"><i class="ti ti-arrow-left"></i> Retour</button>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:14px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #eee">
+        <div class="avatar" style="width:54px;height:54px;border-radius:50%;font-size:17px;font-weight:700;${av}">${ini(c.prenom,c.nom)}</div>
+        <div style="flex:1"><div style="font-size:19px;font-weight:700">${c.prenom} ${c.nom}</div>
+          <div style="font-size:12px;color:#888">Ajouté le ${fmtD(c.createdAt)}</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-outline" id="btn-edit"><i class="ti ti-edit"></i> Modifier</button>
+          <button class="btn-icon" id="btn-del" style="color:#cc0000"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="statut-box">
+        <div style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase">Statut</div>
+        <div class="statut-btns">${stBtns}</div>
+      </div>
+      <div class="info-grid">
+        <div>
+          <div class="info-sec-title"><i class="ti ti-user" style="font-size:13px"></i> Contact</div>
+          ${c.telephone?`<div class="info-row"><span class="lbl">Tél : </span><a href="tel:${c.telephone}" style="color:#cc0000;font-weight:600">${c.telephone}</a></div>`:''}
+          ${(c.adresse||c.ville)?`<div class="info-row"><span class="lbl">Adresse : </span>${c.adresse||''}${c.codePostal?' '+c.codePostal:''}${c.ville?' '+c.ville:''}</div>`:''}
+        </div>
+        <div>
+          <div class="info-sec-title"><i class="ti ti-file-text" style="font-size:13px"></i> Commande</div>
+          ${c.numeroCommande?`<div class="info-row"><span class="lbl">N° : </span>${c.numeroCommande}</div>`:''}
+          <div class="info-row"><span class="lbl">RDV : </span><strong>${fmtDT(c.dateRdv)}</strong></div>
+        </div>
+        <div>
+          <div class="info-sec-title"><i class="ti ti-wifi" style="font-size:13px"></i> Offre fibre</div>
+          <div class="info-row">${c.offreFibre||'—'}</div>
+        </div>
+        <div>
+          <div class="info-sec-title"><i class="ti ti-device-mobile" style="font-size:13px"></i> Mobile(s)</div>
+          <div>${mobHtml}</div>
+        </div>
+      </div>
+      ${c.notes?`<div class="notes-box"><div style="font-size:11px;font-weight:700;color:#888;margin-bottom:5px">NOTES</div><div style="font-size:13px">${c.notes}</div></div>`:''}
+    </div>
+    ${c.telephone?`<a href="tel:${c.telephone}" class="call-btn"><i class="ti ti-phone"></i> Appeler ${c.prenom}</a>`:''}`;
+
+  document.getElementById('btn-back').onclick=()=>{view='list';nav('list');};
+  document.getElementById('btn-edit').onclick=()=>nav('form',c);
+  document.getElementById('btn-del').onclick=()=>delClient(c.id);
+  app.querySelectorAll('.statut-btn').forEach(b=>b.onclick=()=>updateSt(c.id,b.dataset.id));
+}
+
+/* ===== FORM ===== */
+function renderForm(app){
+  const isEdit=!!editData?.id;
+  const f=editData||emptyForm();
+  let formMobiles=[...(f.mobiles||[])];
+  if(!formMobiles.length) formMobiles=[];
+
+  const fOpts=OFFRES_FIBRE.map(o=>`<option value="${o}"${f.offreFibre===o?' selected':''}>${o}</option>`).join('');
+  const stOpts=STATUTS.map(s=>`<option value="${s.id}"${f.statut===s.id?' selected':''}>${s.label}</option>`).join('');
+
+  function mobileRowHtml(idx,m){
+    const mOpts=OFFRES_MOBILE.map(o=>`<option value="${o}"${m.offre===o?' selected':''}>${o}</option>`).join('');
+    return`<div class="mobile-item" id="mob-${idx}">
+      <div class="field" style="margin:0">
+        <label style="font-size:11px;color:#888">Forfait</label>
+        <select class="mob-offre" data-idx="${idx}"><option value="">Sélectionner...</option>${mOpts}</select>
+      </div>
+      <div class="field mobile-num" style="margin:0">
+        <label style="font-size:11px;color:#888">Numéro (optionnel)</label>
+        <input class="mob-num" data-idx="${idx}" type="tel" value="${m.numero||''}" placeholder="06 XX XX XX XX">
+      </div>
+      <button type="button" class="del-mob" data-idx="${idx}" title="Supprimer"><i class="ti ti-x" style="font-size:14px"></i></button>
+    </div>`;
+  }
+
+  function getMobilesHtml(){
+    if(!formMobiles.length) return '<div style="font-size:13px;color:#aaa;margin-bottom:8px">Aucun forfait mobile ajouté.</div>';
+    return formMobiles.map((m,i)=>mobileRowHtml(i,m)).join('');
+  }
+
+  app.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+      <button id="btn-back" class="back-btn" style="margin:0"><i class="ti ti-arrow-left" style="font-size:18px"></i></button>
+      <h1 style="font-size:18px;font-weight:700">${isEdit?'Modifier le client':'Nouveau client'}</h1>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title"><i class="ti ti-user"></i> Identité</div>
+      <div class="grid2">
+        <div class="field"><label>Prénom *</label><input id="f-prenom" value="${f.prenom}" placeholder="Jean"></div>
+        <div class="field"><label>Nom *</label><input id="f-nom" value="${f.nom}" placeholder="Dupont"></div>
+      </div>
+      <div class="field"><label>Téléphone</label><input id="f-tel" type="tel" value="${f.telephone}" placeholder="06 12 34 56 78"></div>
+      <div class="field"><label>Adresse</label><input id="f-adr" value="${f.adresse}" placeholder="12 rue de la Paix"></div>
+      <div class="grid-cp">
+        <div class="field"><label>Code postal</label><input id="f-cp" value="${f.codePostal}" placeholder="01000"></div>
+        <div class="field"><label>Ville</label><input id="f-ville" value="${f.ville}" placeholder="Bourg-en-Bresse"></div>
+      </div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title"><i class="ti ti-file-text"></i> Commande SFR</div>
+      <div class="field"><label>Numéro de commande</label><input id="f-cmd" value="${f.numeroCommande}" placeholder="SFR-2026-XXXXXXXX"></div>
+      <div class="field"><label>Date et heure du RDV technicien</label><input id="f-rdv" type="datetime-local" value="${f.dateRdv}"></div>
+      <div class="field"><label>Statut</label><select id="f-statut">${stOpts}</select></div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title"><i class="ti ti-wifi"></i> Offre fibre</div>
+      <div class="field"><label>Offre souscrite</label>
+        <select id="f-fibre"><option value="">Sélectionner...</option>${fOpts}</select>
+      </div>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title"><i class="ti ti-device-mobile"></i> Forfaits mobile</div>
+      <div id="mob-list">${getMobilesHtml()}</div>
+      <button type="button" class="add-mobile-btn" id="btn-add-mob">
+        <i class="ti ti-plus"></i> Ajouter un forfait mobile
+      </button>
+    </div>
+
+    <div class="form-sec">
+      <div class="form-sec-title"><i class="ti ti-notes"></i> Notes</div>
+      <textarea id="f-notes" rows="3" placeholder="Remarques...">${f.notes}</textarea>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:24px">
+      <button class="btn-red" id="btn-save" style="flex:1;justify-content:center">
+        ${isEdit?'Enregistrer':'Ajouter le client'}
+      </button>
+      <button class="btn-outline" id="btn-cancel">Annuler</button>
+    </div>`;
+
+  function refreshMobList(){
+    document.getElementById('mob-list').innerHTML=getMobilesHtml()||'<div style="font-size:13px;color:#aaa;margin-bottom:8px">Aucun forfait mobile ajouté.</div>';
+    bindMobEvents();
+  }
+  function bindMobEvents(){
+    app.querySelectorAll('.mob-offre').forEach(s=>{
+      s.onchange=e=>{formMobiles[+e.target.dataset.idx].offre=e.target.value;};
+    });
+    app.querySelectorAll('.mob-num').forEach(inp=>{
+      inp.oninput=e=>{formMobiles[+e.target.dataset.idx].numero=e.target.value.trim();};
+    });
+    app.querySelectorAll('.del-mob').forEach(btn=>{
+      btn.onclick=e=>{const i=+btn.dataset.idx;formMobiles.splice(i,1);refreshMobList();};
+    });
+  }
+  bindMobEvents();
+
+  document.getElementById('btn-add-mob').onclick=()=>{
+    formMobiles.push({offre:'',numero:''});
+    refreshMobList();
+  };
+
+  const doCancel=()=>nav(isEdit?'detail':'list');
+  document.getElementById('btn-back').onclick=doCancel;
+  document.getElementById('btn-cancel').onclick=doCancel;
+
+  document.getElementById('btn-save').onclick=()=>{
+    saveForm({
+      id:f.id||'',createdAt:f.createdAt||'',
+      prenom:document.getElementById('f-prenom').value.trim(),
+      nom:document.getElementById('f-nom').value.trim(),
+      telephone:document.getElementById('f-tel').value.trim(),
+      adresse:document.getElementById('f-adr').value.trim(),
+      codePostal:document.getElementById('f-cp').value.trim(),
+      ville:document.getElementById('f-ville').value.trim(),
+      numeroCommande:document.getElementById('f-cmd').value.trim(),
+      dateRdv:document.getElementById('f-rdv').value,
+      statut:document.getElementById('f-statut').value,
+      offreFibre:document.getElementById('f-fibre').value,
+      mobiles:formMobiles.filter(m=>m.offre),
+      notes:document.getElementById('f-notes').value.trim(),
+    });
+  };
+}
+
+loadData();
+render();
+</script>
+</body>
+</html>
